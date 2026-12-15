@@ -1,5 +1,5 @@
 // main.js — bootstrap: build the game, wire input, run the frame loop.
-// Also stages deterministic screenshots via ?shot=cover|harbor|hint|title
+// Also stages deterministic screenshots via ?shot=cover|harbor|market|observatory
 // and exposes window.__twin so headless playtests can drive real clicks.
 
 import { Game } from './state.js';
@@ -44,6 +44,9 @@ if (shot === 'cover') {
   stage(0, game.scene.differences.map((d) => d.id), 64, 1180, 5);
   game.clearInfo = { timeBonus: 320, cleanBonus: 250, hints: 0, misses: 0 };
   game.screen = 'clear';
+} else if (shot === 'observatory') {
+  // Observatory Hill mid-hunt: 5 found, 7 still hiding, combo hot.
+  stage(5, ['telescope', 'chart', 'candles', 'book', 'owl'], 64, 2210, 5);
 } else if (shot === 'title') {
   game.screen = 'title';
   game.unlocked = 5;

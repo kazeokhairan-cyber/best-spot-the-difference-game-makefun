@@ -26,5 +26,5 @@ No build step, no network: `game/` is plain static files. Click either picture t
 - `game/src/render.js` — header counter, timer bar, found rings, hint pulse, cards and buttons
 - `game/src/input.js` — mouse and keyboard
 - `game/src/audio.js` — synthesized sounds, no audio files
-- `game/src/main.js` — bootstrap, frame loop, screenshot staging (`?shot=cover|harbor|market|clear|title`)
+- `game/src/main.js` — bootstrap, frame loop, screenshot staging (`?shot=cover|harbor|market|observatory|clear|title`)
 - `main.ts` — the make.fun hand-in program (copies `game/` + `screenshots/` to `/output`, writes `dossier.json`)

@@ -91,7 +91,15 @@ function drawButton(g, btn, game, now) {
 
 function drawHeader(g, game, now) {
   text(g, '🏮 Twin Lantern Lane', 28, 34, 30, INK, 'left');
-  text(g, `${game.scene.place} — ${game.scene.name}`, 28, 70, 21, '#c9b8e0', 'left', 'normal');
+  text(g, `${game.scene.place} — ${game.scene.name}`, 28, 66, 21, '#c9b8e0', 'left', 'normal');
+  // Difficulty ladder + campaign progress, visible at a glance.
+  const diffColor = ['#5fd68b', '#a8d65f', '#ffd166', '#f49c4a', '#ff8a5c', '#ff6b6b'][game.scene.level - 1];
+  text(g, game.scene.difficulty, 28, 87, 15, diffColor, 'left');
+  for (let i = 0; i < 6; i++) {
+    g.fillStyle = i < game.scene.level ? diffColor : '#3a2d52';
+    g.beginPath(); g.arc(118 + i * 18, 87, 5, 0, Math.PI * 2); g.fill();
+  }
+  text(g, `scene ${game.scene.level} of 6`, 232, 87, 14, '#9a8ab0', 'left', 'normal');
   // The counter the whole game is about: how many differences remain.
   const pulse = game.remaining <= 2 && game.screen === 'play' ? 1 + Math.sin(now * 6) * 0.04 : 1;
   g.save();
@@ -103,7 +111,11 @@ function drawHeader(g, game, now) {
   g.restore();
   text(g, `SCORE ${game.score}`, 1252, 32, 30, GOLD, 'right');
   const streakText = game.streak >= 2 ? `🔥 streak ×${game.streak}` : `best ${game.best}`;
-  text(g, streakText, 1252, 68, 21, game.streak >= 2 ? '#ffb347' : '#c9b8e0', 'right', 'normal');
+  text(g, streakText, 1252, 64, 21, game.streak >= 2 ? '#ffb347' : '#c9b8e0', 'right', 'normal');
+  // Combo meter: fills with the streak, next find pays more.
+  fill(g, '#2c2138', 1052, 82, 200, 10, 5);
+  if (game.streak > 0) fill(g, '#ffb347', 1052, 82, 200 * Math.min(game.streak, 6) / 6, 10, 5);
+  text(g, 'COMBO', 1044, 88, 13, '#9a8ab0', 'right');
   // Timer bar: full width, drains and reddens as time runs out.
   const frac = Math.max(0, game.timeLeft / game.scene.time);
   fill(g, '#2c2138', 24, 98, 1232, 16, 8);
@@ -144,11 +156,11 @@ function drawMarkers(g, game, rect, ox, now) {
       Math.hypot(game.flash.x - diff.x, game.flash.y - diff.y) < 1;
     const age = fresh ? game.elapsed - game.flash.at : 9;
     const pop = age < 0.35 ? 1 + Math.sin(age / 0.35 * Math.PI) * 0.45 : 1;
-    g.strokeStyle = GREEN; g.lineWidth = 6;
-    g.beginPath(); g.arc(cx, cy, 30 * pop, 0, Math.PI * 2); g.stroke();
-    g.strokeStyle = 'rgba(255,246,227,0.9)'; g.lineWidth = 2.5;
-    g.beginPath(); g.arc(cx, cy, 36 * pop, 0, Math.PI * 2); g.stroke();
-    text(g, '✓', cx + 24, cy - 26, 26, GREEN);
+    g.strokeStyle = GREEN; g.lineWidth = 5;
+    g.beginPath(); g.arc(cx, cy, 23 * pop, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,246,227,0.9)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, 28 * pop, 0, Math.PI * 2); g.stroke();
+    text(g, '✓', cx + 19, cy - 20, 22, GREEN);
   }
   // Particle burst where the latest find landed.
   for (const burst of game.bursts) {
@@ -193,7 +205,12 @@ function drawMarkers(g, game, rect, ox, now) {
     if (game.flash.kind === 'find' && game.flash.panel === panelIndex) {
       const cx = ox + toPx(game.flash.x), cy = rect.y + toPx(game.flash.y);
       g.globalAlpha = 1 - age / 0.8;
-      text(g, `+${game.flash.points}`, cx, cy - 48 - age * 44, 32, GOLD);
+      g.font = "bold 32px Georgia, 'Times New Roman', serif";
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.strokeStyle = 'rgba(25,20,35,0.9)'; g.lineWidth = 6; g.lineJoin = 'round';
+      g.strokeText(`+${game.flash.points}`, cx + 34, cy - 34 - age * 40);
+      g.fillStyle = GOLD;
+      g.fillText(`+${game.flash.points}`, cx + 34, cy - 34 - age * 40);
       g.globalAlpha = 1;
     }
   }
@@ -227,7 +244,7 @@ function drawTitle(g, game, now) {
   text(g, 'Two near-identical pictures. Click every change you can find —', 640, 248, 25, '#e8dcf5', 'center', 'normal');
   text(g, 'missing things, swapped colours, moved objects, sneaky signs.', 640, 284, 25, '#e8dcf5', 'center', 'normal');
   text(g, '✓ find = points + streak    ✗ miss = −5 seconds    ? hint = −8 seconds', 640, 340, 24, '#ffd9c9');
-  text(g, 'Six scenes, 7 to 12 differences each, the clock always ticking.', 640, 386, 24, '#c9b8e0', 'center', 'normal');
+  text(g, 'Six scenes, EASY to EXPERT, 7 to 12 differences each, clock ticking.', 640, 386, 24, '#c9b8e0', 'center', 'normal');
   text(g, `Best score ${game.best}   ·   keys: H hint · P pause · R restart`, 640, 432, 22, '#9a8ab0', 'center', 'normal');
   text(g, 'or jump into a scene you have unlocked:', 640, 578, 20, '#9a8ab0', 'center', 'normal');
 }
