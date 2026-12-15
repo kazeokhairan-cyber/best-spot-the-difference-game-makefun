@@ -32,24 +32,30 @@ function stage(sceneIndex, findIds, timeLeft, score, streak) {
 
 const shot = new URLSearchParams(location.search).get('shot');
 if (shot === 'cover') {
-  // Lantern Lane mid-hunt: 3 found, 5 still hiding.
-  stage(1, ['lantern', 'moon', 'basket'], 96, 425, 3);
+  // Lantern Lane mid-hunt: 4 numbered finds, 4 still hiding, and the
+  // twin magnifier zooming the window where the cat used to sit.
+  stage(1, ['lantern', 'moon', 'basket', 'tea-sign'], 96, 600, 4);
+  game.lens = { x: 302, y: 222 };
 } else if (shot === 'harbor') {
   stage(2, ['sail', 'buoy', 'flag', 'gull'], 71, 910, 2);
+  game.lens = { x: 278, y: 408 };
 } else if (shot === 'market') {
   stage(4, ['bulb', 'fruit', 'mask', 'roof-cat', 'price'], 58, 1640, 4);
   game.useHint();
   game.hintReadyAt = game.elapsed + 9;
 } else if (shot === 'clear') {
   stage(0, game.scene.differences.map((d) => d.id), 64, 1180, 5);
-  game.clearInfo = { timeBonus: 320, cleanBonus: 250, hints: 0, misses: 0 };
+  game.clearInfo = { timeBonus: 320, cleanBonus: 250, hints: 0, misses: 0, stars: 3 };
   game.screen = 'clear';
 } else if (shot === 'observatory') {
-  // Observatory Hill mid-hunt: 5 found, 7 still hiding, combo hot.
+  // Observatory Hill mid-hunt: 5 found, 7 still hiding, combo hot,
+  // magnifier on the ringed planet.
   stage(5, ['telescope', 'chart', 'candles', 'book', 'owl'], 64, 2210, 5);
+  game.lens = { x: 470, y: 150 };
 } else if (shot === 'title') {
   game.screen = 'title';
   game.unlocked = 5;
+  game.stars = [3, 3, 2, 2, 1, 0];
   game.best = Math.max(game.best, 2840);
 }
 

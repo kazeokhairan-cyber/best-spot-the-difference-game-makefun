@@ -16,6 +16,11 @@ export class Game {
     this.score = 0;
     this.best = Number(localStorage.getItem('twin-lantern-best') || 0);
     this.unlocked = Number(localStorage.getItem('twin-lantern-unlocked') || 0);
+    try { this.stars = JSON.parse(localStorage.getItem('twin-lantern-stars') || '[]'); }
+    catch { this.stars = []; }
+    this.lensOn = true;            // twin magnifier follows the mouse
+    this.lens = null;              // {x, y} in panel coordinates
+    this.daily = false;
     this.resetScene(0);
   }
 
@@ -42,14 +47,34 @@ export class Game {
   }
 
   startCampaign() {
+    this.daily = false;
     this.score = 0;
     this.resetScene(0);
     this.screen = 'play';
   }
 
   startScene(index) {
+    this.daily = false;
     this.resetScene(index);
     this.screen = 'play';
+  }
+
+  // Daily challenge: the calendar picks today's scene, clock at 75%.
+  startDaily(today = new Date()) {
+    const start = new Date(today.getFullYear(), 0, 0);
+    const dayOfYear = Math.floor((today - start) / 86400000);
+    this.score = 0;
+    this.resetScene(dayOfYear % SCENES.length);
+    this.daily = true;
+    this.timeLeft = Math.round(this.scene.time * 0.75);
+    this.screen = 'play';
+    return this.sceneIndex;
+  }
+
+  // Stars reward a clean hunt: flawless = 3, a few slips = 2, else 1.
+  earnStars() {
+    const slips = this.misses + this.hintsUsed * 2;
+    return slips === 0 ? 3 : slips <= 3 ? 2 : 1;
   }
 
   // Advance the clock; returns 'timeout' when the scene clock runs out.
@@ -109,7 +134,10 @@ export class Game {
     const timeBonus = Math.round(this.timeLeft) * 5;
     const cleanBonus = this.misses === 0 ? 250 : 0;
     this.score += timeBonus + cleanBonus;
-    this.clearInfo = { timeBonus, cleanBonus, hints: this.hintsUsed, misses: this.misses };
+    const stars = this.earnStars();
+    this.stars[this.sceneIndex] = Math.max(this.stars[this.sceneIndex] || 0, stars);
+    localStorage.setItem('twin-lantern-stars', JSON.stringify(this.stars));
+    this.clearInfo = { timeBonus, cleanBonus, hints: this.hintsUsed, misses: this.misses, stars };
     this.unlocked = Math.max(this.unlocked, Math.min(SCENES.length - 1, this.sceneIndex + 1));
     localStorage.setItem('twin-lantern-unlocked', String(this.unlocked));
     this.saveBest();

@@ -16,6 +16,8 @@ export function attachInput(canvas, game) {
   function pressButton(id) {
     sfx.playClick();
     if (id === 'start' || id === 'again') game.startCampaign();
+    else if (id === 'daily') game.startDaily();
+    else if (id === 'lens') game.lensOn = !game.lensOn;
     else if (id.startsWith('scene-')) {
       const index = Number(id.slice(6));
       if (index <= game.unlocked) { game.score = 0; game.startScene(index); }
@@ -55,9 +57,26 @@ export function attachInput(canvas, game) {
     });
   });
 
+  // Twin magnifier follows the mouse over either panel; both panels
+  // zoom the same spot so the two pictures compare up close.
+  canvas.addEventListener('pointermove', (event) => {
+    const { x, y } = toCanvas(event);
+    game.lens = null;
+    for (const rect of PANEL_RECTS) {
+      if (x >= rect.x && x <= rect.x + rect.size && y >= rect.y && y <= rect.y + rect.size) {
+        game.lens = {
+          x: (x - rect.x) / rect.size * 600,
+          y: (y - rect.y) / rect.size * 600,
+        };
+      }
+    }
+  });
+  canvas.addEventListener('pointerleave', () => { game.lens = null; });
+
   window.addEventListener('keydown', (event) => {
     const key = event.key.toLowerCase();
     if (key === 'h') doHint();
+    else if (key === 'l') game.lensOn = !game.lensOn;
     else if (key === 'p' || key === ' ') { event.preventDefault(); game.togglePause(); }
     else if (key === 'r' && game.screen === 'play') game.startScene(game.sceneIndex);
     else if (key === 'm') sfx.setMuted(!sfx.isMuted());
